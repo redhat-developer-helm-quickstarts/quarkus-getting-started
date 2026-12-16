@@ -1,152 +1,425 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <title>getting-started - 1.0-SNAPSHOT</title>
-    <style>
-        h1, h2, h3, h4, h5, h6 {
-            margin-bottom: 0.5rem;
-            font-weight: 400;
-            line-height: 1.5;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PilAndina · Entrega continua con OpenShift</title>
+  <style>
+    :root {
+      --azul: #00A1E2;
+      --azul-oscuro: #0B2545;
+      --azul-claro: #E6F6FC;
+      --naranja: #FF7A1A;
+      --verde: #22C55E;
+      --texto: #1F2937;
+      --gris: #6B7280;
+      --blanco: #FFFFFF;
+      --radio: 16px;
+      --sombra: 0 10px 30px rgba(11, 37, 69, 0.12);
+    }
 
-        h1 {
-            font-size: 2.5rem;
-        }
+    * { box-sizing: border-box; }
 
-        h2 {
-            font-size: 2rem
-        }
+    body {
+      margin: 0;
+      font-family: -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--texto);
+      background: #F5FAFD;
+      line-height: 1.6;
+    }
 
-        h3 {
-            font-size: 1.75rem
-        }
+    /* ---------- Cabecera ---------- */
+    header.hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--azul-oscuro) 0%, #13497F 55%, var(--azul) 100%);
+      color: var(--blanco);
+      padding: 4.5rem 1.5rem 6rem;
+      text-align: center;
+    }
 
-        h4 {
-            font-size: 1.5rem
-        }
+    header.hero::before, header.hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      animation: flotar 12s ease-in-out infinite;
+    }
+    header.hero::before { width: 420px; height: 420px; top: -160px; left: -120px; }
+    header.hero::after  { width: 300px; height: 300px; bottom: -120px; right: -80px; animation-delay: -4s; }
 
-        h5 {
-            font-size: 1.25rem
-        }
+    @keyframes flotar {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-24px); }
+    }
 
-        h6 {
-            font-size: 1rem
-        }
+    .etiqueta {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: .4rem 1rem;
+      border-radius: 999px;
+      font-size: .9rem;
+      letter-spacing: .02em;
+    }
 
-        .lead {
-            font-weight: 300;
-            font-size: 2rem;
-        }
+    .punto-vivo {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--verde);
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, .7);
+      animation: pulso 2s infinite;
+    }
 
-        .banner {
-            font-size: 2.7rem;
-            margin: 0;
-            padding: 2rem 1rem;
-            background-color: #00A1E2;
-            color: white;
-        }
+    @keyframes pulso {
+      0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, .7); }
+      70%  { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
 
-        body {
-            margin: 0;
-            font-family: -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-        }
+    header.hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      margin: 1.25rem 0 .5rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
 
-        code {
-            font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-            font-size: 87.5%;
-            color: #e83e8c;
-            word-break: break-word;
-        }
+    header.hero p.subtitulo {
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      max-width: 720px;
+      margin: 0 auto;
+      opacity: .92;
+    }
 
-        .left-column {
-            padding: .75rem;
-            max-width: 75%;
-            min-width: 55%;
-        }
+    .marca {
+      font-weight: 800;
+      color: #7FD8F5;
+    }
 
-        .right-column {
-            padding: .75rem;
-            max-width: 25%;
-        }
+    /* ---------- Contenedor ---------- */
+    main {
+      max-width: 1100px;
+      margin: -3.5rem auto 3rem;
+      padding: 0 1.25rem;
+      position: relative;
+    }
 
-        .container {
-            display: flex;
-            width: 100%;
-        }
+    section { margin-bottom: 3rem; }
 
-        li {
-            margin: 0.75rem;
-        }
+    h2.titulo-seccion {
+      font-size: 1.7rem;
+      color: var(--azul-oscuro);
+      margin: 0 0 .25rem;
+      text-align: center;
+    }
 
-        .right-section {
-            margin-left: 1rem;
-            padding-left: 0.5rem;
-        }
+    p.bajada {
+      text-align: center;
+      color: var(--gris);
+      margin: 0 auto 2rem;
+      max-width: 640px;
+    }
 
-        .right-section h3 {
-            padding-top: 0;
-            font-weight: 200;
-        }
+    /* ---------- Tarjetas de estado ---------- */
+    .estado {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
 
-        .right-section ul {
-            border-left: 0.3rem solid #00A1E2;
-            list-style-type: none;
-            padding-left: 0;
-        }
+    .tarjeta {
+      background: var(--blanco);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra);
+      padding: 1.5rem;
+      text-align: center;
+    }
 
-    </style>
+    .tarjeta .cifra {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--azul);
+      display: block;
+    }
+
+    .tarjeta .rotulo {
+      color: var(--gris);
+      font-size: .95rem;
+    }
+
+    /* ---------- Flujo del pipeline ---------- */
+    .flujo {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1.25rem;
+      margin-top: 2rem;
+      position: relative;
+    }
+
+    .paso {
+      background: var(--blanco);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra);
+      padding: 1.5rem 1.25rem 1.25rem;
+      position: relative;
+      border-top: 5px solid var(--azul);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .paso:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 40px rgba(11, 37, 69, 0.18);
+    }
+
+    .paso .numero {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--azul-oscuro);
+      color: var(--blanco);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,.2);
+    }
+
+    .paso .icono {
+      font-size: 2rem;
+      display: block;
+      text-align: center;
+      margin: .5rem 0 .25rem;
+    }
+
+    .paso h3 {
+      margin: .25rem 0 .4rem;
+      font-size: 1.05rem;
+      color: var(--azul-oscuro);
+      text-align: center;
+    }
+
+    .paso p {
+      margin: 0;
+      font-size: .92rem;
+      color: var(--gris);
+      text-align: center;
+    }
+
+    .paso code {
+      background: var(--azul-claro);
+      color: var(--azul-oscuro);
+      padding: .1rem .4rem;
+      border-radius: 6px;
+      font-size: .8rem;
+    }
+
+    /* ---------- Beneficios ---------- */
+    .beneficios {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .beneficio {
+      background: linear-gradient(160deg, var(--blanco) 60%, var(--azul-claro));
+      border-radius: var(--radio);
+      box-shadow: var(--sombra);
+      padding: 1.75rem;
+    }
+
+    .beneficio .emoji { font-size: 2.2rem; }
+
+    .beneficio h3 {
+      margin: .5rem 0;
+      color: var(--azul-oscuro);
+      font-size: 1.2rem;
+    }
+
+    .beneficio p { margin: 0; color: var(--gris); }
+
+    /* ---------- Tecnologías ---------- */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .75rem;
+      margin-top: 1rem;
+    }
+
+    .chip {
+      background: var(--blanco);
+      border: 2px solid var(--azul);
+      color: var(--azul-oscuro);
+      font-weight: 600;
+      padding: .5rem 1.1rem;
+      border-radius: 999px;
+      transition: background .2s, color .2s;
+    }
+
+    .chip:hover {
+      background: var(--azul);
+      color: var(--blanco);
+    }
+
+    /* ---------- Llamada a la acción ---------- */
+    .cierre {
+      background: linear-gradient(120deg, var(--azul-oscuro), var(--azul));
+      color: var(--blanco);
+      border-radius: var(--radio);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: var(--sombra);
+    }
+
+    .cierre h2 { margin: 0 0 .5rem; font-size: 1.7rem; }
+    .cierre p { margin: 0; opacity: .92; }
+
+    footer {
+      text-align: center;
+      color: var(--gris);
+      font-size: .9rem;
+      padding: 1.5rem 1rem 2.5rem;
+    }
+
+    footer strong { color: var(--azul-oscuro); }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
 </head>
 <body>
 
-<div class="banner lead">
-    PilAndina - Aplicación Quarkus de ejemplo implementada con éxito!
-</div>
+<header class="hero">
+  <span class="etiqueta"><span class="punto-vivo"></span> Aplicación en línea</span>
+  <h1>Bienvenidos a <span class="marca">PilAndina</span></h1>
+  <p class="subtitulo">
+    Esta página fue construida, empaquetada y desplegada de forma automática
+    a partir de un cambio en el código fuente. Sin pasos manuales.
+  </p>
+</header>
 
-<div class="container">
-    <div class="left-column">
-        <p class="lead"> Congratulations, you have created a new Quarkus application.</p>
+<main>
 
-        <h2>Why do you see this?</h2>
-
-        <p>This page is served by Quarkus. The source is in
-            <code>src/main/resources/META-INF/resources/index.html</code>.</p>
-
-        <h2>What can I do from here?</h2>
-
-        <p>If not already done, run the application in <em>dev mode</em> using: <code>mvn quarkus:dev</code>.
-        </p>
-        <ul>
-          <li>Add REST resources, Servlets, functions and other services in <code>src/main/java</code>.</li>
-          <li>Your static assets are located in <code>src/main/resources/META-INF/resources</code>.</li>
-          <li>Configure your application in <code>src/main/resources/application.properties</code>.
-          </li>
-        </ul>
-
-        <h2>How do I get rid of this page?</h2>
-        <p>Just delete the <code>src/main/resources/META-INF/resources/index.html</code> file.</p>
+  <section>
+    <div class="estado">
+      <div class="tarjeta">
+        <span class="cifra">Quarkus</span>
+        <span class="rotulo">Framework de la aplicación</span>
+      </div>
+      <div class="tarjeta">
+        <span class="cifra">OpenShift</span>
+        <span class="rotulo">Plataforma de ejecución</span>
+      </div>
+      <div class="tarjeta">
+        <span class="cifra">0</span>
+        <span class="rotulo">Pasos manuales de despliegue</span>
+      </div>
+      <div class="tarjeta">
+        <span class="cifra" id="fecha">--</span>
+        <span class="rotulo">Hora de esta vista</span>
+      </div>
     </div>
-    <div class="right-column">
-        <div class="right-section">
-            <h3>Application</h3>
-            <ul>
-                <li>GroupId: org.acme</li>
-                <li>ArtifactId: getting-started</li>
-                <li>Version: 1.0-SNAPSHOT</li>
-                <li>Quarkus Version: 0.11.0</li>
-            </ul>
-        </div>
-        <div class="right-section">
-            <h3>Next steps</h3>
-            <ul>
-                <li><a href="https://quarkus.io/guides/maven-tooling.html">Setup your IDE</a></li>
-                <li><a href="https://quarkus.io/guides/getting-started-guide.html">Getting started</a></li>
-                <li><a href="https://quarkus.io">Quarkus Web Site</a></li>
-            </ul>
-        </div>
-    </div>
-</div>
+  </section>
 
+  <section>
+    <h2 class="titulo-seccion">Cómo llegó este cambio a producción</h2>
+    <p class="bajada">Un commit en el repositorio dispara todo el recorrido. Cada etapa es automática y queda registrada.</p>
+
+    <div class="flujo">
+      <article class="paso">
+        <span class="numero">1</span>
+        <span class="icono">📝</span>
+        <h3>Cambio en el código</h3>
+        <p>El equipo hace <code>push</code> a la rama <code>main</code> del repositorio fuente.</p>
+      </article>
+
+      <article class="paso">
+        <span class="numero">2</span>
+        <span class="icono">⚙️</span>
+        <h3>Pipeline de integración</h3>
+        <p><strong>OpenShift Pipelines</strong> (Tekton) construye la imagen con S2I y la etiqueta con el SHA del commit.</p>
+      </article>
+
+      <article class="paso">
+        <span class="numero">3</span>
+        <span class="icono">📦</span>
+        <h3>Imagen verificada</h3>
+        <p>La imagen queda en el registro interno con un <code>digest</code> único e inmutable.</p>
+      </article>
+
+      <article class="paso">
+        <span class="numero">4</span>
+        <span class="icono">🔄</span>
+        <h3>Configuración GitOps</h3>
+        <p>El pipeline registra el nuevo digest en el repositorio de configuración. Git es la fuente de verdad.</p>
+      </article>
+
+      <article class="paso">
+        <span class="numero">5</span>
+        <span class="icono">🚀</span>
+        <h3>Despliegue automático</h3>
+        <p><strong>ArgoCD</strong> sincroniza el cambio y OpenShift reemplaza los pods sin cortar el servicio.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="titulo-seccion">Lo que esto significa para PilAndina</h2>
+    <p class="bajada">Menos tiempo entre una mejora y su disponibilidad, con trazabilidad completa de cada cambio.</p>
+
+    <div class="beneficios">
+      <div class="beneficio">
+        <div class="emoji">⚡</div>
+        <h3>Entregas más rápidas</h3>
+        <p>Una mejora llega a los usuarios en minutos después de aprobarse, sin esperar ventanas de despliegue manuales.</p>
+      </div>
+      <div class="beneficio">
+        <div class="emoji">🔍</div>
+        <h3>Trazabilidad total</h3>
+        <p>Cada versión en ejecución se puede rastrear hasta el commit y el digest exacto que la produjo.</p>
+      </div>
+      <div class="beneficio">
+        <div class="emoji">🛡️</div>
+        <h3>Despliegues seguros</h3>
+        <p>Si una versión nueva no pasa las verificaciones de salud, la anterior sigue atendiendo a los usuarios.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="titulo-seccion">Tecnologías de la solución</h2>
+    <p class="bajada">Herramientas abiertas y de nivel empresarial, integradas en una sola plataforma.</p>
+    <div class="chips">
+      <span class="chip">Quarkus</span>
+      <span class="chip">Red Hat OpenShift</span>
+      <span class="chip">Tekton Pipelines</span>
+      <span class="chip">ArgoCD</span>
+      <span class="chip">Helm</span>
+      <span class="chip">Git</span>
+    </div>
+  </section>
+
+  <section class="cierre">
+    <h2>Del código a producción, en un solo flujo</h2>
+    <p>Demostración de integración y entrega continua para PilAndina.</p>
+  </section>
+
+</main>
+
+<footer>
+  <p>Solución de entrega continua para <strong>PilAndina</strong> · Plataforma Red Hat OpenShift</p>
+</footer>
+
+<script>
+  // Muestra la hora local de la visita. No requiere conexión externa.
+  document.getElementById('fecha').textContent =
+    new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
+</script>
 
 </body>
 </html>
