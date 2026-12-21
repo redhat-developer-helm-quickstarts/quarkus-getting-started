@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PilAndina · Entrega continua con OpenShift</title>
   <style>
+    .bloque-config { background:#fff; border-radius:16px; box-shadow:0 10px 30px rgba(11,37,69,.12);
+                 padding:1.5rem 2rem; margin-bottom:3rem; border-left:8px solid #00A1E2; }
+    .bloque-config h3 { margin:0 0 .5rem; color:#0B2545; font-size:1.4rem; }
+    .bloque-config p { margin:0; color:#6B7280; }
+    
     :root {
       --azul: #00A1E2;
       --azul-oscuro: #0B2545;
@@ -325,6 +330,23 @@
       </div>
     </div>
   </section>
+
+  <section id="bloque-config" class="bloque-config" hidden>
+    <h3 id="bloque-titulo"></h3>
+    <p id="bloque-mensaje"></p>
+  </section>
+  <script>
+    fetch('/api/bloque')
+      .then(r => r.json())
+      .then(b => {
+        const s = document.getElementById('bloque-config');
+        s.style.borderLeftColor = b.color;
+        document.getElementById('bloque-titulo').textContent = b.titulo;
+        document.getElementById('bloque-mensaje').textContent = b.mensaje;
+        s.hidden = false;
+      })
+      .catch(() => {});
+  </script>
 
   <section>
     <h2 class="titulo-seccion">Cómo llegó este cambio a producción</h2>
